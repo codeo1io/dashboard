@@ -51,6 +51,12 @@ function splitSteps(workflow: string): string[] {
 
 const CHECKOUT_V7_0_1 = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1'
 const SCHEDULE_GATE_IF = "if: github.event_name != 'schedule' || env.HAS_FRO_BOT_PAT == 'true'"
+// The Setup step rides BOTH gates in one condition: prehead-empty (the
+// non-trusted-head route) AND the schedule gate. On the
+// schedule-without-secret route Checkout is gated off, so an ungated Setup
+// cannot even resolve ./.github/actions/setup — the PR #1185 fix gate this
+// pin exists to keep from being absorbed away.
+const SETUP_STEP_GATE_IF = "if: ${{ steps.prehead.outputs.ref == '' && (github.event_name != 'schedule' || env.HAS_FRO_BOT_PAT == 'true') }}"
 
 // rm-1450/rm-1437 scope: this guard pins THIS branch's workflow hardening.
 // Conductor's ephemeral GitHub-hosted validation snapshots (conductor/ci-*)
@@ -103,6 +109,12 @@ describeWorkflowGuard('workflow hardening guard — fro-bot.yaml (rm-1450 restor
         `ungated FRO_BOT_PAT consumer step:\n${step.slice(0, 200)}`,
       ).toBe(true)
     }
+  })
+
+  it(`pins the Setup step's combined prehead + schedule gate (${SETUP_STEP_GATE_IF})`, () => {
+    const setup = splitSteps(text).find(step => step.includes('uses: ./.github/actions/setup'))
+    expect(setup).toBeTruthy()
+    expect(setup).toContain(SETUP_STEP_GATE_IF)
   })
 
   it('runs the agent job on the pinned image with a bounded timeout (rm-188/rm-603)', () => {
