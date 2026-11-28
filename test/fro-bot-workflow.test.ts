@@ -181,12 +181,12 @@ describe('fro-bot workflow — trusted PR comment head', () => {
     expect(result.stderr).toBe('')
   })
 
-  it('uses one anchor for checkout and broker and suppresses setup only for that route', () => {
+  it('uses one anchor for checkout and broker and suppresses setup on trusted-head and schedule-without-secret routes', () => {
     expect(job.steps.findIndex(step => step.id === 'prehead')).toBeLessThan(job.steps.findIndex(step => step.uses?.startsWith('actions/checkout@')))
     expect(checkout?.with?.ref).toBe(`\${{ steps.prehead.outputs.ref }}`)
     expect(agent?.with?.['trusted-head-sha']).toBe(checkout?.with?.ref)
     expect(agent?.with?.['brokered-push-extra-paths']).toBe('web/src,test')
-    expect(setup?.if).toBe(`\${{ steps.prehead.outputs.ref == '' }}`)
+    expect(setup?.if).toBe(`\${{ steps.prehead.outputs.ref == '' && (github.event_name != 'schedule' || env.HAS_FRO_BOT_PAT == 'true') }}`)
     expect(check?.if).toBe(`\${{ steps.prehead.outputs.ref != '' }}`)
     expect(job.steps.findIndex(step => step.id === 'verify-head')).toBeLessThan(job.steps.findIndex(step => step.uses?.startsWith('fro-bot/agent@')))
     expect(resolver?.if).toContain("github.event_name == 'issue_comment'")
