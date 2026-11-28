@@ -56,6 +56,7 @@ const SCHEDULE_GATE_IF = "if: github.event_name != 'schedule' || env.HAS_FRO_BOT
 // schedule-without-secret route Checkout is gated off, so an ungated Setup
 // cannot even resolve ./.github/actions/setup — the PR #1185 fix gate this
 // pin exists to keep from being absorbed away.
+// eslint-disable-next-line no-template-curly-in-string -- the literal GitHub Actions expression text is the value under test
 const SETUP_STEP_GATE_IF = "if: ${{ steps.prehead.outputs.ref == '' && (github.event_name != 'schedule' || env.HAS_FRO_BOT_PAT == 'true') }}"
 
 // rm-1450/rm-1437 scope: this guard pins THIS branch's workflow hardening.
