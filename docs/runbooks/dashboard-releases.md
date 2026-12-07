@@ -11,38 +11,23 @@
 > branch (below) stays inert until an App-authored `release/pending` squash
 > actually exists here; the legacy classifier branch does all fork releasing.
 
-Releasable changes on `main` collect in one `release/pending` pull request. The title shows the next release version, and the body lists the changes ready to ship. An ordinary merge does not publish an image.
+Releasable changes on `main` collect in one `release/pending` pull request. The App opens it and keeps it current on every push to `main`. The title shows the next release version, and the body lists the changes ready to ship. An ordinary merge to `main` does not publish an image.
 
-## Release a batch
+## Release
 
-Submit an **Approve** review after the pending pull request's required checks pass. Let the App merge the pull request; do not merge it yourself. The approval applies to that commit only. If the branch changes, review and approve it again.
+Squash and merge the `release/pending` pull request whenever you want to ship. There is no hold, schedule, approval step or waiting period. Merging is the decision to release.
 
-If you approved while checks were still running, run Release Pending on `main` in `review` mode after they pass. This mode only rechecks the current approval.
+The Release workflow publishes the squash commit from that pull request. Its guard only checks that the commit is a notes-only squash of the App's `release/pending` pull request; it does not check who merged it. Release then builds, smoke-tests and scans the image, publishes it and requests deployment of the published version and digest. Production still requires approval in infra.
 
-To stop scheduled releases, add the `release-hold` label. The hold carries to the next pull request. To resume scheduled releases, remove the label. A current approval can release a held batch early.
-
-The scheduled gate runs Sunday and Wednesday at 15:00 UTC. It skips a held batch or one that cannot merge. Read the Release Pending run summary for the reason.
-
-The Release workflow publishes the exact squash commit from the pending pull request. It requests deployment of the published version and image digest. Production still requires approval in infra.
+To refresh the pull request by hand, run `gh workflow run release-pending.yaml --ref main`.
 
 ## Recover a failed release
 
-The Release workflow cannot be started manually. If publication stops, open the Release run for the squash commit. Compare its commit, Git tag, GitHub Release, and image digest before you retry. A tag alone does not prove that publication finished. Do not rerun a completed release.
+If Release fails, fix the cause on `main`. The next push refreshes `release/pending` right away. Its notes start from the last published release, so they still include the changes from the failed batch. Merge it to release. Nothing waits on the failed run.
 
-If the guard reports no associated pull request, make sure that GitHub now links the squash to the merged PR. If the publisher was skipped and no release exists for that squash, rerun the workflow for that commit.
+If the failure was transient and nothing needs to change, re-run the failed Release run instead. Release cleans up its tag and GitHub Release when it fails, so a re-run starts clean.
 
 If the image is published but the deployment request fails, request deployment in infra. Use the version and digest from the GitHub Release. Do not republish the image.
-
-If Release Pending reports `Unknown merged predecessor merger`, check the merge history of `release/pending` against the last published release. Identify who merged each newer pull request before retrying. Do not merge another batch while the merger is unknown.
-
-## First batch
-
-Before the workflow change merges, make sure that all existing Release runs are complete and that the `release-hold` label exists. Leave the Release workflow enabled.
-
-1. Make sure that the App opens one held `release/pending` pull request and that all required checks appear.
-2. If the batch is ready to ship, approve its current commit while the hold remains on.
-3. Make sure that the App squash starts Release for that exact commit and that the deployment request matches its digest.
-4. If the release succeeds, remove the hold on a pending batch when scheduled releases can resume.
 
 ## Fork release model (codeo1io)
 
@@ -57,9 +42,10 @@ publisher:
   (upstream's 2026.11.28 classifier vintage + the fork's rm-602
   gzip-sidecar hard path); a qualifying merge publishes the image and tag
   exactly as before the adoption.
-- The verified batch-squash branch (fro-bot App-authored AND merged) is
-  present and armed: if an App-authored `release/pending` squash ever lands
-  here, it publishes through the same strict upstream verification.
+- The verified batch-squash branch is present and armed: if an
+  App-authored `release/pending` squash ever lands here, it publishes
+  through upstream's verification (App-authored, merged, exact squash SHA;
+  the merger is not checked, upstream 2026.12.0 #987).
 - Tests pinning the union: `test/release-workflow.test.ts` (trigger shape),
   `test/should-release.test.ts` (publisher-trigger union + classifier),
   `test/release-trigger-paths.test.ts` (rm-154/rm-248 parity), and the

@@ -13,7 +13,7 @@
 # --platform flag and COPY cannot express deletions, so this is the minimal
 # target-executed step the design allows — see the rm-558 CI-time note in
 # .github/workflows/release.yaml).
-ARG NODE_IMAGE=node:24-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0
+ARG NODE_IMAGE=node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
 
 # rm-1483 (#641 residual, run 9511a1b5): release-channel tag baked into the
 # SPA at build time. release.yaml passes the calver tag as a build-arg; 'dev'
@@ -81,29 +81,24 @@ COPY package.json bun.lock bunfig.toml ./
 RUN bun install --filter './' --production --frozen-lockfile --ignore-scripts
 
 # ── Runtime stage ─────────────────────────────────────────────────────────────
-# 2026-09-20: in-image libpcre2-8-0 patch retired — the then-pinned base digest
-# (0e0ff40, upstream #492) shipped libpcre2-8-0 10.42-1+deb12u1, so the fix is
-# absorbed at the base. 2026-10-15 (rm-863): the base digest is re-pinned on
-# the ARG line above (7f486c at the 2026-10-20 integrate; 173f1258 at the
-# rm-863 batch, moved again by later base refreshes — never cite it as fixed);
-# the retirement claim was verified against 0e0ff40 only, so re-verify the
-# current base's libpcre2-8-0 version (dpkg-query) before relying on it
-# whenever the digest moves again (moved again 2026-10-30: 54f84b4, upstream
-# #737 via the 2026.10.78 adoption — re-verify before the next release claim).
-# Moved again 2026-11-12: af02d57b, upstream #812 via the 2026.11.17 adoption
-# (#810-#812 were three successive base-digest refreshes across .14-.16; the
-# fork adopted .17 directly — the libpcre2 re-verify note above applies).
+# Moved again 2026-12-06: 83079001, upstream #960 via the 2026.12.0 adoption
+# (rm-558 BUILDPLATFORM pin retained; the libpcre2 re-verify note above applies
+# to every future digest move).
 # History: docs/solutions/best-practices/trivy-base-image-alerts-unfixable-by-design-2026-08-30.md
 
 FROM ${NODE_IMAGE}
 
-# The pinned base still ships zlib1g 1.3.1-1+b1 (CVE-2026-85091, CVE-2026-76844). Remove this once a node digest
-# with 1:1.3.dfsg+really1.3.1-1+deb13u1 or later lands.
-RUN apt-get update \
-    && apt-get install --only-upgrade -y --no-install-recommends zlib1g \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
+
+# Debian's security archive ships fixes before the node base tag is rebuilt (libzstd1 for
+# CVE-2026-124851, then libssl3t64/openssl-provider-legacy 3.5.10 for CVE-2026-107494 and
+# CVE-2026-124709), and the release Trivy gate fails on any fixable HIGH/CRITICAL. Upgrade
+# every package already in the base so the image carries each published Debian fix at build
+# time. `upgrade` never installs or removes packages. Only this stage ships.
+# test/dockerfile-boundary.test.ts keeps this upgrade in the runtime stage.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
 
 # Copy only the production dependency tree. Package manifests and package-manager

@@ -42,6 +42,7 @@ const EXCLUDED_DIRS = new Set([
 ])
 const EXCLUDED_FILES = new Set([
   'pnpm-lock.yaml', // generated lockfile
+  'docs/releases/batch.md', // upstream's generated release-notes ledger, absorbed verbatim each adoption; mentions there are upstream package history (2026.12.0 adoption)
   'ROADMAP.md', // living ledger; items carry dated historical signals
   'test/fork-exclusion-guard.test.ts', // guard machinery names its own terms
   'test/prose-residue-guard.test.ts', // this file
@@ -72,9 +73,6 @@ const ALLOWED_MENTIONS: Record<string, string[]> = {
     '// `COPY wiki-writer/package.json` — a directory that does not exist in this',
     '// 2026-09 self-hosted one).',
   ],
-  '.github/workflows/main.yaml': [
-    "# workstation-era self-hosted runner: Main run 35413084207, 'Unable to locate",
-  ],
   '.github/workflows/release.yaml': [
     '# observed 2026-09 on the workstation-era self-hosted runner), so parse the',
   ],
@@ -84,10 +82,6 @@ const ALLOWED_MENTIONS: Record<string, string[]> = {
   '.github/dependabot.yml': [
     '# .github/workflows/renovate.yaml under the self-hosted-runners-only CI',
     "#   the fork's single self-hosted runner — became historical when PR #11/#12",
-  ],
-  '.github/actions/setup/action.yaml': [
-    '# off the single self-hosted runner by PR #11/#12), so nothing persists on',
-    '# install cache below restores the warm-store economics the self-hosted era',
   ],
   '.github/workflows/fro-bot.yaml': [
     'read-only-by-default monitoring dashboard with one isolated wiki-write capability',
