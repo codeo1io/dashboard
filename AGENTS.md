@@ -154,3 +154,26 @@ Read-only dependency source repositories are available under
   declared file is absent or the newest carrier's census claim diverges from
   the live ledger — write batch docs with the marker, and after EVERY landing
   merge run the guard plus `node scripts/roadmap-census.ts` on main.
+
+
+
+## Agent rules
+
+The Fro Bot agent (`.github/workflows/fro-bot.yaml`) works under these rules, in addition to the
+invariants above. `test/fro-bot-workflow.test.ts` pins each one.
+
+- Every ask, including program briefs dispatched from the upstream programming farm, is held against this file. This fork's metadata source is `codeo1io/.github`.
+  The agent may accept, decline or counter, answers before it changes anything, and never overrides
+  these rules to fit an ask.
+- Dispatched prompts and the daily pass deliver through a branch and a pull request
+  (`output-mode: branch-pr`), never a direct push to `main`.
+- Pull requests get a review-only pass, and that includes pull requests opened by the `fro-bot` user,
+  which GitHub cannot request a review for. Fork and `[bot]`-authored pull requests are skipped.
+- The model is picked by kind of work: `FRO_BOT_MODEL_REVIEW` for pull request reviews and
+  `FRO_BOT_MODEL_ACT` for everything else. Each tier falls back to `FRO_BOT_MODEL` on its own, and an
+  unset tier never borrows the other tier's model.
+- The agent step sets `repo-skills`, so it loads `.agents/skills/` from the default branch, and only
+  on the triggers the action trusts.
+- Checkouts set `persist-credentials: false`, the agent step runs with `isolate-agent`, and
+  `fro-bot/agent` is pinned by commit SHA with its version in a comment.
+

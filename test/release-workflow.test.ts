@@ -15,6 +15,7 @@ import {parse} from 'yaml'
 
 interface Step {
   readonly name?: string
+  readonly if?: string
   readonly id?: string
   readonly uses?: string
   readonly with?: Record<string, unknown>
@@ -181,12 +182,13 @@ describe('release workflow — batch push guard', () => {
       }
       const qualified = run()
       expect(qualified).toMatchObject({status: 0, output: 'should-release=true\n'})
-      writeFileSync(join(dir, 'detail.json'), JSON.stringify({...pr, merged_by: {...bot, id: 1}}))
-      const wrongMerger = run()
-      expect(wrongMerger).toMatchObject({status: 0, output: 'should-release=false\n'})
+      // Whoever merges the release PR releases it; the merger is not checked.
+      const owner = {login: 'marcusrbrown', id: 831617, type: 'User'}
+      writeFileSync(join(dir, 'detail.json'), JSON.stringify({...pr, merged_by: owner}))
+      expect(run()).toMatchObject({status: 0, output: 'should-release=true\n'})
       writeFileSync(join(dir, 'detail.json'), JSON.stringify({...pr, user: {...bot, id: 1}}))
       expect(run()).toMatchObject({status: 0, output: 'should-release=false\n'})
-      writeFileSync(join(dir, 'detail.json'), JSON.stringify({...pr, merged_by: {...bot, id: null}}))
+      writeFileSync(join(dir, 'detail.json'), JSON.stringify({...pr, merged: false}))
       expect(run()).toMatchObject({status: 0, output: 'should-release=false\n'})
       writeFileSync(join(dir, 'detail.json'), JSON.stringify({...pr, merge_commit_sha: '0'.repeat(40)}))
       expect(run()).toMatchObject({status: 0, output: 'should-release=false\n'})

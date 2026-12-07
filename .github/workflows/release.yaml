@@ -64,7 +64,7 @@ jobs:
           persist-credentials: false
 
       - name: 🟢 Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
 
@@ -106,7 +106,12 @@ jobs:
           [ "${#commits[@]}" -eq 2 ] || skip 'Event commit is not single-parent.'
           changed=$(git diff --no-renames --name-only "${commits[1]}" "$EVENT_SHA") || fail 'Cannot inspect event commit changes.'
           if [ "$changed" = 'docs/releases/batch.md' ]; then
-            # Association is only a starting point: fetch the actual PR for merged_by.
+            # Upstream 2026.12.0 (#987, adopted verbatim): anyone who can merge
+            # to main may merge the release/pending PR; merging it is the
+            # decision to release. The App-authorship, merge state, exact
+            # squash SHA and release/pending head are still verified; a
+            # hand-merged batch notes push falls through to the fork's legacy
+            # classifier below instead of skipping outright.
             associations=$(gh api --paginate --slurp "repos/$REPOSITORY/commits/$EVENT_SHA/pulls?per_page=100") || fail 'PR association API failed; rerun the guard.'
             count=$(jq -er 'if type == "array" and all(.[]; type == "array") then [ .[][] ] | length else error("invalid association response") end' <<< "$associations") || fail 'Invalid PR association response.'
             [ "$count" -ne 0 ] || skip '::warning::No PR association yet; release skipped. Investigate and rerun the guard if appropriate.'
@@ -119,7 +124,7 @@ jobs:
               .number == $number and .state == "closed" and .merged == true and .merge_commit_sha == $sha
               and .head.ref == "release/pending" and .head.repo.full_name == $repo
               and .base.ref == "main" and .base.repo.full_name == $repo
-              and (.user | app) and (.merged_by | app)
+              and (.user | app)
             ' <<< "$pr" >/dev/null; then
               echo 'Verified release batch squash.'
               echo 'should-release=true' >> "$GITHUB_OUTPUT"
@@ -127,6 +132,7 @@ jobs:
               skip 'Associated PR does not satisfy release requirements.'
             fi
             exit 0
+          fi
           fi
 
           # Legacy fork classifier (pre-2026.11.28, kept for merge-driven
@@ -227,7 +233,7 @@ jobs:
       # 5-attempt re-compute race, which could tag a DIFFERENT version than
       # the one baked into the image it promotes. Pin kept at the repo's v7.1.0.
       - name: 🟢 Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
 
@@ -461,7 +467,7 @@ jobs:
           retention-days: 5
 
       - name: 🛡️ Upload Trivy results to code scanning
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: trivy-results-${{ steps.digest.outputs.normalized }}.sarif
           category: trivy/release-image

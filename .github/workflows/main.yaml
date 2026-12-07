@@ -4,7 +4,7 @@ name: Main
 
 on:
   pull_request:
-    branches: [main, 'conductor/ci-base-**']
+    branches: [main]
     types: [opened, ready_for_review, reopened, synchronize]
   push:
     branches: [main]
@@ -26,23 +26,8 @@ jobs:
     name: Lint
     permissions:
       contents: read
-    # rm-188 (cycle 13, 2026-09-25): pinned ubuntu-24.04 — ubuntu-26.04 images are
-    # published while the ubuntu-latest alias still maps to 24.04; re-evaluate
-    # at the rm-139 Node-26 window (2026-10-28).
-    runs-on: ubuntu-24.04
-    # rm-13640 rider (2026-09-29; wording made truthful by rm-486 — the
-    # cycle-2 comment-truth item, minted rm-281 and renumbered at the
-    # 2026-10-03 integrate; main's rm-281 is the CodeQL suppression
-    # recipe — 2026-09-30): the Lint job self-kills at 35 min — above the worst
-    # legitimate cold repo-wide eslint on the shared runner pool (the
-    # 2026-09-29 markdown paragraph-length cliff ran a single file past
-    # 35 min before the paragraph-split fix) and below the CI validator's
-    # ~36-minute poll window, so a wedged lint can never wedge validation.
-    # Every other job in this file — including Test, the heavyweight
-    # precedent for ordinary jobs — self-kills at 20. The 35 ceiling is
-    # load-bearing: raise it and validation's poll window closes first;
-    # lower it and a legitimate cold lint dies.
-    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: ⤵ Checkout Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,8 +48,8 @@ jobs:
     name: Design Check
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: ⤵ Checkout Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,7 +75,7 @@ jobs:
 
           work=$(mktemp -d)
           rc=0
-          findings=$(npx impeccable@4.10.0 detect --json web/src web/privacy.html 2>"$work/stderr") || rc=$?
+          findings=$(npx impeccable@4.13.1 detect --json web/src web/privacy.html 2>"$work/stderr") || rc=$?
 
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
             echo "::error::Impeccable could not scan (exit $rc)."
@@ -147,8 +132,8 @@ jobs:
     name: Check Types
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: ⤵ Checkout Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -167,8 +152,8 @@ jobs:
     name: Test
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: ⤵ Checkout Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,8 +181,8 @@ jobs:
     name: Check Workflows
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: ⤵ Checkout Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -206,23 +191,15 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
-      # raven-actions/actionlint defaults to pyflakes via pipx, which is not
-      # guaranteed present on any runner image (it was missing entirely on the
-      # workstation-era self-hosted runner: Main run 35413084207, 'Unable to locate
-      # executable file: pipx'). The container form assumes nothing from the
-      # host and pins actionlint itself (see docs/solutions/
-      # workflow-issues/actionlint-pipx-missing-container-form-2026-09-19.md).
       - name: 🛠 Lint Workflows
-        run: >
-          docker run --rm -v "$PWD:/repo" -w /repo
-          rhysd/actionlint:1.7.12 -no-color
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
   test-scripts-load:
     name: Test Scripts Load
     permissions:
       contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: ⤵ Checkout Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,16 +1,16 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-24T15:10:00.000Z",
+  "updatedAt": "2026-12-07T01:00:00.000Z",
   "dependencies": [
     {
       "name": "@fro-bot/gateway",
-      "resolvedVersion": "v0.147.1",
+      "resolvedVersion": "v0.162.0",
       "repoUrl": "https://github.com/fro-bot/agent.git",
-      "ref": "v0.147.1",
+      "ref": "v0.162.0",
       "path": ".slim/clonedeps/repos/fro-bot__agent",
       "packagePath": "packages/gateway",
       "reason": "Gateway GitHub App client, operator OAuth return_to allowlist contract, config.ts secret readers, and Hono build/serve split that the dashboard mirrors.",
-      "pinCommit": "261711a0cd110642df4068633fafa569359d6d34"
+      "pinCommit": "4f5f8bbcd9659c14729a12204f4a13815eae5c99"
     },
     {
       "name": "@fro-bot/runtime",

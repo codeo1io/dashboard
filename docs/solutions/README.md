@@ -16,12 +16,13 @@ Adding a doc: create `docs/solutions/<category>/<slug>-<date>.md` with
 frontmatter (copy a neighbor's shape), then add its entry to this file under
 the matching category heading.
 
-### best-practices (32)
+### best-practices (33)
 
 - [`best-practices/authenticated-sse-consumption-fetch-stream-no-leak-2026-06-20.md`](best-practices/authenticated-sse-consumption-fetch-stream-no-leak-2026-06-20.md) — Consuming an authenticated SSE stream safely in a read-only dashboard (module: `dashboard`, type: `best_practice`)
 - [`best-practices/binding-doc-consistency-greps-avoid-pathspec-miss-2026-09-20.md`](best-practices/binding-doc-consistency-greps-avoid-pathspec-miss-2026-09-20.md) — Binding-doc consistency greps must be repo-wide pattern greps, not bare-filename pathspecs (module: `dashboard`, type: `tooling_decision`)
 - [`best-practices/built-public-bundle-twins-own-dead-code-census-2026-10-04.md`](best-practices/built-public-bundle-twins-own-dead-code-census-2026-10-04.md) — Built public bundle twins own the dead-code census — public/ operator bundles are hand-maintained vanilla siblings of web/src helpers, not build outputs (module: `dashboard`, type: `best_practice`)
 - [`best-practices/canary-must-execute-whole-family-registry-completeness-guard-2026-09-25.md`](best-practices/canary-must-execute-whole-family-registry-completeness-guard-2026-09-25.md) — A live-execution canary must enumerate the whole family it guards — registry plus completeness guard (module: `dashboard`, type: `best_practice`)
+- [`best-practices/check-a-dependency-clone-ref-before-citing-it-as-canonical-2026-11-24.md`](best-practices/check-a-dependency-clone-ref-before-citing-it-as-canonical-2026-11-24.md) — Check a local dependency clone's ref before citing it as canonical (module: `dashboard`, type: `best_practice`)
 - [`best-practices/consume-gateway-operator-contract-1-8-0-2026-10-07.md`](best-practices/consume-gateway-operator-contract-1-8-0-2026-10-07.md) — Consume a gateway operator contract bump as a full dashboard consumer (contract 1.8.0) (module: `operator-contract-consumption`, type: `architecture_pattern`)
 - [`best-practices/container-cve-census-2026-09-25-no-fixed-versions.md`](best-practices/container-cve-census-2026-09-25-no-fixed-versions.md) — Container CVE census — no fixed versions exist to patch to (module: `dashboard`, type: `tooling_decision`)
 - [`best-practices/cross-phase-test-evidence-reverify-fixture-drift-2026-09-25.md`](best-practices/cross-phase-test-evidence-reverify-fixture-drift-2026-09-25.md) — A phase's claimed test results are not evidence for the next phase — re-run the authoritative gate, and make shared fixtures field-complete so new required payload fields cannot hide behind any-typed fakes (module: `dashboard`, type: `best_practice`)
@@ -102,7 +103,7 @@ the matching category heading.
 
 - [`ui-bugs/nested-control-click-bubbles-to-run-card-2026-10-10.md`](ui-bugs/nested-control-click-bubbles-to-run-card-2026-10-10.md) — Clicking a control inside a run card toggled the card (module: `operator-first-pwa`, type: `ui_bug`)
 
-### workflow-issues (94)
+### workflow-issues (95)
 
 - [`workflow-issues/actionlint-pipx-missing-container-form-2026-09-19.md`](workflow-issues/actionlint-pipx-missing-container-form-2026-09-19.md) — raven-actions/actionlint needs pipx the self-hosted runner lacks — use the container form (and beware the tag line) (module: `dashboard`, type: `workflow_issue`)
 - [`workflow-issues/actions-account-disable-fulltests-local-mirror-2026-10-09.md`](workflow-issues/actions-account-disable-fulltests-local-mirror-2026-10-09.md) — Account-level GitHub Actions disable — validate full_tests via the supervisor-approved local mirror, never re-burn the verbatim budget (module: `dashboard`, type: `workflow_issue`)
@@ -166,6 +167,7 @@ the matching category heading.
 - [`workflow-issues/node26-localstorage-web-test-env-window-2026-10-04.md`](workflow-issues/node26-localstorage-web-test-env-window-2026-10-04.md) — Node 26 localStorage env window - local web test half red while CI (Node-24 pin) is green (module: `dashboard`, type: `workflow_issue`)
 - [`workflow-issues/opencode-bootstrap-timeout-cache-purge-2026-08-31.md`](workflow-issues/opencode-bootstrap-timeout-cache-purge-2026-08-31.md) — Fro Bot bootstrap timeout was absorbing — fixed upstream, do not purge caches (module: `dashboard`, type: `workflow_issue`)
 - [`workflow-issues/opencode-plugin-hooks-need-live-verification-2026-07-10.md`](workflow-issues/opencode-plugin-hooks-need-live-verification-2026-07-10.md) — OpenCode plugin hooks need live verification — loader and subprocess contracts are invisible to unit tests (module: `impeccable-opencode-plugin`, type: `workflow_issue`)
+- [`workflow-issues/override-floors-need-a-recurring-resolved-tree-check-2026-11-24.md`](workflow-issues/override-floors-need-a-recurring-resolved-tree-check-2026-11-24.md) — Advisory override floors need a recurring check of the resolved tree (module: `dashboard`, type: `workflow_issue`)
 - [`workflow-issues/parallel-conductor-campaigns-frame-movement-collisions-2026-09-20.md`](workflow-issues/parallel-conductor-campaigns-frame-movement-collisions-2026-09-20.md) — Parallel maintenance campaigns — re-measure the live frame and expect collisions (module: `dashboard`, type: `workflow_issue`)
 - [`workflow-issues/playwright-caret-lock-desync-visual-baseline-stale-2026-10-16.md`](workflow-issues/playwright-caret-lock-desync-visual-baseline-stale-2026-10-16.md) — Visual lane dies when a caret pin, the lockfile, and the snapshot baseline drift apart — exact-pin, regenerate, re-declare the digest together (module: `dashboard`, type: `dependency_desync`)
 - [`workflow-issues/pr-screenshots-via-evidence-commit-2026-10-10.md`](workflow-issues/pr-screenshots-via-evidence-commit-2026-10-10.md) — Attach PR screenshots from the CLI by pinning an evidence commit (module: `dashboard`, type: `workflow_issue`)
